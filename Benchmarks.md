@@ -1,7 +1,22 @@
 # Benchmarks
 
 Banc Criterion en place depuis le commit `abe9ec5` (`benches/bench.rs`, `cargo bench`).
-Mesures session du 2026-12-18, machine de dev, release.
+Mesures session du 2026-12-18, profil **release** (`cargo bench`).
+
+## Environnement matériel / logiciel (influence sur les chiffres)
+
+- **CPU** : Intel Core i7-4510U @ 2,00 GHz (4 cœurs logiques, turbo ~2,79 GHz constaté,
+  flags sse4_2/avx/avx2) — fréquence modeste, benchs mono-thread
+- **Gouvernor CPU** : `schedutil`
+- **RAM** : 7,7 GiB (4,3 GiB utilisés au moment des mesures)
+- **Disque** : SSD SATA (/dev/sda3, 202 Go) — peu d'impact, graphes tiennent en RAM
+- **OS** : Arch Linux, noyau 7.3.8-arch1-1
+- **Toolchain** : rustc/cargo 1.99.0 (2026-09-28), édition 2024, MSRV CI 1.89
+- Criterion 0.5, backend plotters (pas de gnuplot), 100 échantillons par défaut
+  (sauf runs raccourcis signalés)
+
+> Les temps absolus dépendent de ce matériel ; les **ratios** entre algorithmes
+> (ex. fast vs WL) sont plus portables.
 
 ## Résultats (n=1000 sauf mention)
 
