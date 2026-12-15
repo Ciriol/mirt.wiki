@@ -12,6 +12,7 @@ multitrees à contraintes, extraite de [grit-rs](https://github.com/Ciriol/grit-
 - [[Architecture-contraintes]] — `Graph<C: Constraints>`, `Multitree` vs `Dag`, `UniquePath`, LCA
 - [[References-scientifiques]] — publications et articles cités par chaque algorithme
 - [[Revue-qualite]] — revue experte Rust/architecture et correctifs 0.3.0
+- [[Benchmarks]] — banc Criterion, résultats et points chauds mesurés
 
 ## En deux lignes
 
