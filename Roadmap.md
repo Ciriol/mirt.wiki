@@ -6,11 +6,12 @@ Historique et discussions issus des sessions de travail (vault projet, notes 03/
 
 - [x] **v0.1.0** (2026-12-18) — extraction multitree strict depuis grit-rs : modèle + 16 algorithmes + générateur aléatoire + helpers date ; publié sur crates.io ; consommé par grit-rs 4.3.0 via ré-export.
 - [x] **v0.2.0** — contraintes généralisées : `Graph<C: Constraints = Multitree>`, variante `Dag`, `lowest_common_ancestors` (pluriel), `random_dag` ; publié crates.io + release GitHub + CI réparé (`--locked` retiré du job MSRV, Cargo.lock gitignoré).
+- [x] **v0.4.0** (2026-12-15) — bibliothèque généraliste : `Graph<C = Multitree, N = Node, E = ()>` (payload via trait `NodeData`, poids d'arêtes `link_weighted`/`edge_weight`), `dijkstra`/`astar` (`shortest_path`), dominateurs (`dominators`, Cooper-Harvey-Kennedy 2001), feature `petgraph-compat` (traits `visit` de petgraph sur `&Graph`). Breaking : `Constraints::check_link` générique en `N`/`E`. Tests : 34 lib + intégration `tests/generic_payload.rs` + doctests, clippy 0 warning. **Benchmarks non relancés** (revue à faire avant). Commit `4d62a37`.
 - [x] **v0.3.0** — correctifs de la revue experte : `Graph.nodes` privé + `nodes()`, docs publiques nettoyées, `[lints]`, `#[non_exhaustive]`, `#[must_use]`, `filter(impl Fn)`, `PartialEq/Eq` ; publié crates.io + release GitHub v0.3.0 ; CI vert (run 49424698705).
 
 ## En cours / à faire avant la v1 (discuté, pas encore acté en code)
 
-- [ ] **Adapter grit-rs 4.3.x à la 0.3.0** (breaking : `g.nodes` → `g.nodes()`, wildcard arm sur les enums `#[non_exhaustive]`)
+- [ ] **Adapter grit-rs à la 0.4.0** (breaking : `g.nodes` → `g.nodes()`, wildcard arm sur les enums `#[non_exhaustive]`, `Constraints::check_link` générique)
 - [ ] **Variante « meld DAG »** pour `Graph<Dag>` (v0.3.0 garde `meld` réservé à `UniquePath`, cf. Demaine et al.) — issue à ouvrir
 - [ ] **Split des tests** hors de `model.rs` (tests/ d'intégration, 1399 lignes actuellement)
 - [ ] **Perf** : `validate_new_link` clone le graphe par lien (O(V+E) ; `meld` en O(E·V+E)) ; `transitive_reduction` appelle `paths_between` par arête

@@ -2,7 +2,7 @@
 
 Chaque algorithme de mirt-core cite sa source dans son doc-comment ;
  liste complète aussi dans `docs/references.md` du dépôt.
-Consultées/veille du 2026-12-18.
+Consultées/veille du 2026-12-18 ; ajouts v0.4.0 le 2026-12-15.
 
 ## Fondements du multitree
 
@@ -30,3 +30,10 @@ Consultées/veille du 2026-12-18.
 - Graham & Kennedy — *A Survey of Multiple Tree Visualisation* ; *Exploring Multiple Trees through DAG Representations* — exports graph/gtui
 
 Sources brutes : note `src-36` du vault mirt.
+
+## Ajouts v0.4.0 (2026-12-15)
+
+- Dijkstra (1959), *A note on two problems in connexion with graphs* ; Cormen et al., *Introduction to Algorithms*, ch. 24.2 — `dijkstra`
+- Hart, Nilsson & Raphael (1968), *A Formal Basis for the Heuristic Determination of Minimum Cost Paths* — `astar`
+- Cooper, Harvey & Kennedy (2001), *A Simple, Fast Dominance Algorithm* — `immediate_dominators` / `dominator_chain` / `dominates`
+- petgraph 0.8 (docs.rs/petgraph), traits `visit` — feature `petgraph-compat`

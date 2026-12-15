@@ -1,5 +1,33 @@
 # Architecture — contraintes
 
+## `Graph<C: Constraints = Multitree, N: NodeData = Node, E = ()>` (v0.4.0)
+
+Le graphe est générique sur trois axes :
+
+- **contraintes** `C` (voir ci-dessous) ;
+- **payload de nœud** `N: NodeData` — le trait expose `id`/`parents`/`children`
+  plus les mutateurs `add_parent`/`add_child`/`remove_*`/`clear_links` et les
+  hooks `is_date_node`/`label_hash` ; `link`/`unlink` ne passent que par ces
+  mutateurs, donc la validation contrainte reste maître de tout changement
+  structurel. `Node` (domaine grit-rs : statut, dates) reste le défaut ;
+- **poids d'arête** `E` (défaut `()`) : stockés dans `Graph.weights`, posés
+  via `link_weighted`, lus via `edge_weight`, supprimés par `unlink`,
+  préservés par `filter`/`induced_subtree`/`transitive_reduction`.
+
+`Constraints::check_link` est générique : `fn check_link<N: NodeData, E>(g: &Graph<Self, N, E>)`.
+
+## Algorithmes ajoutés en v0.4.0
+
+- `shortest_path` : `dijkstra` / `astar` (closure de coût `Fn(NodeId, NodeId) -> f64`,
+  coûts non négatifs), résultat `ShortestPaths { dist, pred }` + `path_to`.
+  Sur poids stockés : `|a, b| g.edge_weight(a, b).copied().unwrap_or(f64::INFINITY)`.
+- `dominators` : `immediate_dominators(root)`, `dominator_chain`, `dominates`
+  — algorithme itératif de Cooper, Harvey & Kennedy 2001 sur le reverse post-ordre.
+- `petgraph-compat` (feature) : `GraphBase`/`Data`/`GraphProp`/`Visitable`/
+  `NodeIndexable` sur `Graph`, `IntoNeighbors`/`IntoNodeIdentifiers`/
+  `IntoEdgeReferences`… sur `&Graph` — tous les algos petgraph (SCC, toposort,
+  connectivité, max flow, …) tournent sur un multitree contraint.
+
 ## `Graph<C: Constraints = Multitree>`
 
 Le graphe est générique sur son **jeu de contraintes** (`src/constraints.rs`) :

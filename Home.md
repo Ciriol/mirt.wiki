@@ -3,13 +3,13 @@
 MIRT = **M**ultitree **I**s a **R**ecursive **T**ree — bibliothèque Rust pour
 multitrees à contraintes, extraite de [grit-rs](https://github.com/Ciriol/grit-rs).
 
-- Dépôt : https://github.com/Ciriol/mirt — crates.io : `mirt-core` (0.3.0)
-- Releases : [v0.3.0](https://github.com/Ciriol/mirt/releases/tag/v0.3.0) (Latest), [v0.2.0](https://github.com/Ciriol/mirt/releases/tag/v0.2.0)
+- Dépôt : https://github.com/Ciriol/mirt — crates.io : `mirt-core` (0.4.0)
+- Releases : [v0.4.0](https://github.com/Ciriol/mirt/releases/tag/v0.4.0) (Latest), [v0.3.0](https://github.com/Ciriol/mirt/releases/tag/v0.3.0), [v0.2.0](https://github.com/Ciriol/mirt/releases/tag/v0.2.0)
 
 ## Sommaire
 
 - [[Roadmap]] — versions livrées, chantiers en cours, pistes avant la v1
-- [[Architecture-contraintes]] — `Graph<C: Constraints>`, `Multitree` vs `Dag`, `UniquePath`, LCA
+- [[Architecture-contraintes]] — `Graph<C, N, E>`, `Multitree` vs `Dag`, `UniquePath`, LCA, payload générique, poids, petgraph-compat
 - [[References-scientifiques]] — publications et articles cités par chaque algorithme
 - [[Revue-qualite]] — revue experte Rust/architecture et correctifs 0.3.0
 - [[Benchmarks]] — banc Criterion, résultats et points chauds mesurés
@@ -19,5 +19,8 @@ multitrees à contraintes, extraite de [grit-rs](https://github.com/Ciriol/grit-
 Un **multitree** est un DAG dont le sous-graphe atteignable depuis tout sommet
 induit un arbre : pas de cycles, pas de « diamants », chemin dirigé unique entre
 deux nœuds comparables (Furnas & Zacks, CHI'94 ; Kirsh, CHI'94). Par défaut
-`Graph` = `Graph<Multitree>` (strict) ; `Graph<Dag>` autorise les diamants
-(fusions criss-cross) avec LCA pluriel.
+`Graph` = `Graph<Multitree, Node, ()>` (strict) ; `Graph<Dag>` autorise les
+diamants (fusions criss-cross) avec LCA pluriel. Depuis la v0.4.0 le graphe est
+générique sur le **payload de nœud** (`N: NodeData`) et le **poids d'arête**
+(`E`) : `dijkstra`/`astar`, dominateurs (`immediate_dominators`), et feature
+`petgraph-compat` (les algos petgraph tournent sur tout multitree contraint).
