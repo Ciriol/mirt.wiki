@@ -1,10 +1,12 @@
 # mirt-core — wiki
 
+> 🇫🇷 **Français** · 🇬🇧 [English version](Home-en)
+
 MIRT = **M**ultitree **I**s a **R**ecursive **T**ree — bibliothèque Rust pour
 multitrees à contraintes, extraite de [grit-rs](https://github.com/Ciriol/grit-rs).
 
-- Dépôt : https://github.com/Ciriol/mirt — crates.io : `mirt-core` (0.4.0)
-- Releases : [v0.4.0](https://github.com/Ciriol/mirt/releases/tag/v0.4.0) (Latest), [v0.3.0](https://github.com/Ciriol/mirt/releases/tag/v0.3.0), [v0.2.0](https://github.com/Ciriol/mirt/releases/tag/v0.2.0)
+- Dépôt : https://github.com/Ciriol/mirt — crates.io : `mirt-core` (0.5.0)
+- Releases : [v0.5.0](https://github.com/Ciriol/mirt/releases/tag/v0.5.0) (Latest), [v0.4.0](https://github.com/Ciriol/mirt/releases/tag/v0.4.0), [v0.3.0](https://github.com/Ciriol/mirt/releases/tag/v0.3.0), [v0.2.0](https://github.com/Ciriol/mirt/releases/tag/v0.2.0)
 
 ## Sommaire
 
@@ -24,3 +26,6 @@ diamants (fusions criss-cross) avec LCA pluriel. Depuis la v0.4.0 le graphe est
 générique sur le **payload de nœud** (`N: NodeData`) et le **poids d'arête**
 (`E`) : `dijkstra`/`astar`, dominateurs (`immediate_dominators`), et feature
 `petgraph-compat` (les algos petgraph tournent sur tout multitree contraint).
+Depuis la **v0.5.0**, la règle grit-rs « les nœuds de date restent enracinés »
+est **opt-in** via le combinateur `DateRooted` (`Graph<DateRooted<Multitree>>`) :
+les contraintes par défaut `Multitree`/`Dag` sont purement structurelles.

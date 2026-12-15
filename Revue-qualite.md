@@ -1,5 +1,7 @@
 # Revue qualité — experte Rust & architecture (2026-12-18)
 
+> 🇫🇷 **Français** · 🇬🇧 [English version](Revue-qualite-en)
+
 Cadre : Rust API Guidelines, édition 2024, best practices lib 2025-2026.
 Détail complet : note 09 du vault mirt.
 

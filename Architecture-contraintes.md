@@ -1,5 +1,7 @@
 # Architecture — contraintes
 
+> 🇫🇷 **Français** · 🇬🇧 [English version](Architecture-contraintes-en)
+
 ## `Graph<C: Constraints = Multitree, N: NodeData = Node, E = ()>` (v0.4.0)
 
 Le graphe est générique sur trois axes :
@@ -14,7 +16,8 @@ Le graphe est générique sur trois axes :
   via `link_weighted`, lus via `edge_weight`, supprimés par `unlink`,
   préservés par `filter`/`induced_subtree`/`transitive_reduction`.
 
-`Constraints::check_link` est générique : `fn check_link<N: NodeData, E>(g: &Graph<Self, N, E>)`.
+`Constraints::check_link` est générique (v0.5.0 : graphe générique sur `G` et les extrémités `origin`/`dest`) :
+`fn check_link<G: Constraints, N: NodeData, E>(g: &Graph<G, N, E>, origin: NodeId, dest: NodeId)` -> Result<(), LinkError>`.
 
 ## Algorithmes ajoutés en v0.4.0
 
@@ -32,12 +35,17 @@ Le graphe est générique sur trois axes :
 
 Le graphe est générique sur son **jeu de contraintes** (`src/constraints.rs`) :
 
-- `Multitree` (défaut) : pas de self-loop, pas de cycle, pas de diamant, nœuds date
-  enracinés — l'invariant strict 0.1.0. Implémente le marqueur `UniquePath`.
+- `Multitree` (défaut) : pas de self-loop, pas de cycle, pas de diamant —
+  purement structurel. Implémente le marqueur `UniquePath`.
 - `Dag` : acyclicité seule, diamants autorisés (historique façon criss-cross).
+- `DateRooted<C>` (v0.5.0, opt-in) : ajoute par-dessus `C` la règle grit-rs
+  « un nœud de date (`NodeData::is_date_node`) ne peut pas recevoir de parent » ;
+  `Graph<DateRooted<Multitree>>` = ancien comportement ≤ 0.4.0.
 
-`validate_new_link`/`link` délèguent les vérifications globales à `C::check_link`
-(reçoit le graphe avec l'arête tentative). Coût nul : monomorphisation statique.
+`validate_new_link`/`link` délèguent les vérifications globales à
+`C::check_link` (reçoit le graphe avec l'arête tentative, plus `origin`/`dest`
+depuis la v0.5.0, avec graphe générique sur `G` pour permettre aux combinateurs
+de déléguer). Coût nul : monomorphisation statique.
 
 ## Bornes `UniquePath`
 

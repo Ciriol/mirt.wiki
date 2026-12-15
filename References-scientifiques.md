@@ -1,5 +1,7 @@
 # Références scientifiques
 
+> 🇫🇷 **Français** · 🇬🇧 [English version](References-scientifiques-en)
+
 Chaque algorithme de mirt-core cite sa source dans son doc-comment ;
  liste complète aussi dans `docs/references.md` du dépôt.
 Consultées/veille du 2026-12-18 ; ajouts v0.4.0 le 2026-12-15.

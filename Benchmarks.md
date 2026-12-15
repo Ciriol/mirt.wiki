@@ -1,5 +1,7 @@
 # Benchmarks
 
+> 🇫🇷 **Français** · 🇬🇧 [English version](Benchmarks-en)
+
 > v0.4.0 (2026-12-15) : **pas de nouveau banc** — revue de certains points à
 > faire avant de re-mesurer (cf. Roadmap). Les chiffres ci-dessous restent
 > ceux de la session du 2026-12-18 (v0.3.0).

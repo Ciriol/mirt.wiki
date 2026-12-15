@@ -1,9 +1,12 @@
 # Roadmap mirt-core
 
+> 🇫🇷 **Français** · 🇬🇧 [English version](Roadmap-en)
+
 Historique et discussions issus des sessions de travail (vault projet, notes 03/05/10/11).
 
 ## Livré
 
+- [x] **v0.5.0** (2026-12-15) — règle « nœud de date » rendue opt-in : combinateur `DateRooted<C>` (`Graph<DateRooted<Multitree>>` = ancien comportement), `validate_new_link` ne check plus `is_date_node` en dur, `Constraints::check_link` reçoit `(g, origin, dest)` avec graphe générique sur `G`. Publié crates.io + release GitHub v0.5.0 + CI vert (run 49613996327). Commit `4803ec6`. Surface GitHub bilingue FR/EN (README.fr.md, templates, wiki).
 - [x] **v0.1.0** (2026-12-18) — extraction multitree strict depuis grit-rs : modèle + 16 algorithmes + générateur aléatoire + helpers date ; publié sur crates.io ; consommé par grit-rs 4.3.0 via ré-export.
 - [x] **v0.2.0** — contraintes généralisées : `Graph<C: Constraints = Multitree>`, variante `Dag`, `lowest_common_ancestors` (pluriel), `random_dag` ; publié crates.io + release GitHub + CI réparé (`--locked` retiré du job MSRV, Cargo.lock gitignoré).
 - [x] **v0.4.0** (2026-12-15) — bibliothèque généraliste : `Graph<C = Multitree, N = Node, E = ()>` (payload via trait `NodeData`, poids d'arêtes `link_weighted`/`edge_weight`), `dijkstra`/`astar` (`shortest_path`), dominateurs (`dominators`, Cooper-Harvey-Kennedy 2001), feature `petgraph-compat` (traits `visit` de petgraph sur `&Graph`). Breaking : `Constraints::check_link` générique en `N`/`E`. Tests : 34 lib + intégration `tests/generic_payload.rs` + doctests, clippy 0 warning. **Benchmarks non relancés** (revue à faire avant). Commit `4d62a37`.
