@@ -1,0 +1,26 @@
+# Roadmap mirt-core
+
+Historique et discussions issus des sessions de travail (vault projet, notes 03/05/10/11).
+
+## Livré
+
+- [x] **v0.1.0** (2026-12-18) — extraction multitree strict depuis grit-rs : modèle + 16 algorithmes + générateur aléatoire + helpers date ; publié sur crates.io ; consommé par grit-rs 4.3.0 via ré-export.
+- [x] **v0.2.0** — contraintes généralisées : `Graph<C: Constraints = Multitree>`, variante `Dag`, `lowest_common_ancestors` (pluriel), `random_dag` ; publié crates.io + release GitHub + CI réparé (`--locked` retiré du job MSRV, Cargo.lock gitignoré).
+- [x] **v0.3.0** — correctifs de la revue experte : `Graph.nodes` privé + `nodes()`, docs publiques nettoyées, `[lints]`, `#[non_exhaustive]`, `#[must_use]`, `filter(impl Fn)`, `PartialEq/Eq` ; publié crates.io + release GitHub v0.3.0 ; CI vert (run 49424698705).
+
+## En cours / à faire avant la v1 (discuté, pas encore acté en code)
+
+- [ ] **Adapter grit-rs 4.3.x à la 0.3.0** (breaking : `g.nodes` → `g.nodes()`, wildcard arm sur les enums `#[non_exhaustive]`)
+- [ ] **Variante « meld DAG »** pour `Graph<Dag>` (v0.3.0 garde `meld` réservé à `UniquePath`, cf. Demaine et al.) — issue à ouvrir
+- [ ] **Split des tests** hors de `model.rs` (tests/ d'intégration, 1399 lignes actuellement)
+- [ ] **Perf** : `validate_new_link` clone le graphe par lien (O(V+E) ; `meld` en O(E·V+E)) ; `transitive_reduction` appelle `paths_between` par arête
+- [ ] **`expect()` hors tests** → `debug_assert!` + `unreachable!()` ou `Err`
+- [ ] **CI** : `cargo audit` / `cargo deny`
+- [ ] v1.0 quand l'API sera jugée stable
+
+## Idées de veille (2026-12-18)
+
+- LCA dans les DAG généraux : dichotomie stricte/générale de arXiv:2511.07965
+- Apprentissage de polytrees : arXiv:2605.03622 ; multitrees par requêtes de chemins : arXiv:2208.04216
+- Stockage : Prolly trees (Dolt), Merkle DAGs, compression succincte de DAG (SEA 2026)
+Voir [[References-scientifiques]].
