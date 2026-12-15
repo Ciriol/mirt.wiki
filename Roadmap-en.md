@@ -22,7 +22,7 @@ History and discussions from working sessions (project vault, notes 03/05/10/11)
 
 - [ ] **Adapt grit-rs to 0.5.x** (breaking: `g.nodes` → `g.nodes()`, wildcard arm on `#[non_exhaustive]` enums, generic `Constraints::check_link`, date-node rule now opt-in via `DateRooted`)
 - [ ] **"DAG meld" variant** for `Graph<Dag>` (v0.3.0 keeps `meld` reserved to `UniquePath`, cf. Demaine et al.) — issue to open
-- [ ] **Split tests** out of `model.rs` (integration tests/, 1399 lines currently)
+- [x] **Split tests** (2026-12-15) — 25 tests moved from src/model.rs to tests/model.rs (1876 → 1412 lines), commit 3b02272
 - [ ] **Perf**: `validate_new_link` clones the whole graph per link (O(V+E); `meld` O(E·V+E)); `transitive_reduction` calls `paths_between` per edge
 - [ ] **`expect()` outside tests** → `debug_assert!` + `unreachable!()` or `Err`
 - [ ] **CI**: `cargo audit` / `cargo deny`

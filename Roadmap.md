@@ -16,7 +16,7 @@ Historique et discussions issus des sessions de travail (vault projet, notes 03/
 
 - [ ] **Adapter grit-rs à la 0.4.0** (breaking : `g.nodes` → `g.nodes()`, wildcard arm sur les enums `#[non_exhaustive]`, `Constraints::check_link` générique)
 - [ ] **Variante « meld DAG »** pour `Graph<Dag>` (v0.3.0 garde `meld` réservé à `UniquePath`, cf. Demaine et al.) — issue à ouvrir
-- [ ] **Split des tests** hors de `model.rs` (tests/ d'intégration, 1399 lignes actuellement)
+- [x] **Split des tests** (2026-12-15) — 25 tests sortis de src/model.rs vers tests/model.rs (1876 → 1412 lignes), commit 3b02272
 - [ ] **Perf** : `validate_new_link` clone le graphe par lien (O(V+E) ; `meld` en O(E·V+E)) ; `transitive_reduction` appelle `paths_between` par arête
 - [ ] **`expect()` hors tests** → `debug_assert!` + `unreachable!()` ou `Err`
 - [ ] **CI** : `cargo audit` / `cargo deny`
