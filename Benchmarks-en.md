@@ -58,3 +58,31 @@ vs `dfs_sequence_hash` (DFS sequence with branch markers) — invariance tests
 under id renumbering and child reordering.
 
 Reproduce: `cargo bench` (criterion, results in `target/criterion/`).
+
+## v0.6.0 (2026-12-15) — hyperfine measurements (Ix genericity)
+
+Binary `examples/bench_graph` (release): full binary tree of n nodes +
+100k LCA queries + `canonical_hash_fast`. `hyperfine -N -w 1 -r 5`.
+
+Baseline by size (Ix = i64, default):
+
+| n | mean wall |
+|---|---|
+| 100 | 179 ms |
+| 300 | 303 ms |
+| 1000 | 779 ms |
+
+~Quadratic growth → dominated by construction (`validate_new_link` clones
+the graph per link, known hotspot).
+
+Id-type comparison at n=1000 (v0.6.0, after the Ix genericity):
+
+| Ix | mean wall | note |
+|---|---|---|
+| u16 | 694 ms | fastest, 65 535-node cap |
+| u32 | 709 ms | best size/speed compromise |
+| u64 | 782 ms | |
+| i64 | 791 ms | default; = pre-Ix baseline (780 ms) → genericity costs nothing |
+
+Identical semantics across types (same canonical hashes). JSON:
+`/tmp/ix_types_lib.json` (session), methodology in vault note 27.

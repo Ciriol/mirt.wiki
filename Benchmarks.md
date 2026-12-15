@@ -58,3 +58,31 @@ vs `dfs_sequence_hash` (séquence DFS avec marqueurs de bifurcation) — tests
 d'invariance sous renumérotation des ids et réordonnancement des enfants.
 
 Reproduire : `cargo bench` (criterion, résultats dans `target/criterion/`).
+
+## v0.6.0 (2026-12-15) — mesures hyperfine (généricité Ix)
+
+Binaire `examples/bench_graph` (release) : arbre binaire complet de n nœuds +
+100k requêtes LCA + `canonical_hash_fast`. `hyperfine -N -w 1 -r 5`.
+
+Baseline par taille (Ix = i64, défaut) :
+
+| n | mean wall |
+|---|---|
+| 100 | 179 ms |
+| 300 | 303 ms |
+| 1000 | 779 ms |
+
+Croissance ~quadratique → dominée par la construction (`validate_new_link`
+clone le graphe par lien, point chaud connu).
+
+Comparatif type d'id à n=1000 (v0.6.0, après généricité Ix) :
+
+| Ix | mean wall | note |
+|---|---|---|
+| u16 | 694 ms | le plus rapide, plafond 65 535 nœuds |
+| u32 | 709 ms | meilleur compromis taille/vitesse |
+| u64 | 782 ms | |
+| i64 | 791 ms | défaut ; = baseline pré-Ix (780 ms) → la généricité ne coûte rien |
+
+Sémantique identique entre les types (mêmes hash canoniques). JSON :
+`/tmp/ix_types_lib.json` (session), méthodologie dans la note 27 du vault.
