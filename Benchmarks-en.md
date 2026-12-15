@@ -2,9 +2,9 @@
 
 > 🇬🇧 **English** · 🇫🇷 [Version française](Benchmarks)
 
-> v0.4.0 (2026-12-15): **no new bench** — some points to review before
-> re-measuring (cf. Roadmap). The numbers below remain those of the 2026-12-18
-> session (v0.3.0).
+> Updated v0.5.0 (2026-12-15): **no new bench** — the numbers below remain those
+> of the 2026-12-18 session (v0.3.0/v0.4.0); some points to review before
+> re-measuring (cf. Roadmap).
 
 Criterion bench in place since commit `abe9ec5` (`benches/bench.rs`, `cargo bench`).
 Measurements from the 2026-12-18 session, **release** profile (`cargo bench`).

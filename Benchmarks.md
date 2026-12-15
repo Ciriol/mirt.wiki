@@ -2,9 +2,9 @@
 
 > 🇫🇷 **Français** · 🇬🇧 [English version](Benchmarks-en)
 
-> v0.4.0 (2026-12-15) : **pas de nouveau banc** — revue de certains points à
-> faire avant de re-mesurer (cf. Roadmap). Les chiffres ci-dessous restent
-> ceux de la session du 2026-12-18 (v0.3.0).
+> Mis à jour v0.5.0 (2026-12-15) : **pas de nouveau banc** — les chiffres ci-dessous
+> restent ceux de la session du 2026-12-18 (v0.3.0/v0.4.0) ; revue de certains
+> points à faire avant de re-mesurer (cf. Roadmap).
 
 Banc Criterion en place depuis le commit `abe9ec5` (`benches/bench.rs`, `cargo bench`).
 Mesures session du 2026-12-18, profil **release** (`cargo bench`).

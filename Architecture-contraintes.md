@@ -2,7 +2,7 @@
 
 > 🇫🇷 **Français** · 🇬🇧 [English version](Architecture-contraintes-en)
 
-## `Graph<C: Constraints = Multitree, N: NodeData = Node, E = ()>` (v0.4.0)
+## `Graph<C: Constraints = Multitree, N: NodeData = Node, E = ()>` (v0.4.0, à jour v0.5.0)
 
 Le graphe est générique sur trois axes :
 
