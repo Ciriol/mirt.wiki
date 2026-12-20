@@ -6,7 +6,7 @@ MIRT = **M**ultitree **I**s a **R**ecursive **T**ree — a Rust library for
 constrained multitrees, extracted from [grit-rs](https://github.com/Ciriol/grit-rs).
 
 - Repo: https://github.com/Ciriol/mirt — crates.io: `mirt-core` (0.5.0)
-- Releases: [v0.5.0](https://github.com/Ciriol/mirt/releases/tag/v0.5.0) (Latest), [v0.4.0](https://github.com/Ciriol/mirt/releases/tag/v0.4.0), [v0.3.0](https://github.com/Ciriol/mirt/releases/tag/v0.3.0), [v0.2.0](https://github.com/Ciriol/mirt/releases/tag/v0.2.0)
+- Releases: [v0.7.1](https://github.com/Ciriol/mirt/releases/tag/v0.7.1) (Latest), [v0.7.0](https://github.com/Ciriol/mirt/releases/tag/v0.7.0), [v0.5.0](https://github.com/Ciriol/mirt/releases/tag/v0.5.0), [v0.4.0](https://github.com/Ciriol/mirt/releases/tag/v0.4.0), [v0.3.0](https://github.com/Ciriol/mirt/releases/tag/v0.3.0), [v0.2.0](https://github.com/Ciriol/mirt/releases/tag/v0.2.0)
 - README: [English](https://github.com/Ciriol/mirt/blob/master/README.md) · [Français](https://github.com/Ciriol/mirt/blob/master/README.fr.md)
 
 ## Contents

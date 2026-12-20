@@ -2,9 +2,8 @@
 
 > 🇬🇧 **English** · 🇫🇷 [Version française](Benchmarks)
 
-> Updated v0.5.0 (2026-12-15): **no new bench** — the numbers below remain those
-> of the 2026-12-18 session (v0.3.0/v0.4.0); some points to review before
-> re-measuring (cf. Roadmap).
+> Updated v0.7.1 (2026-12-20): version history appended at the bottom of the page
+> (v0.7.0 → v0.7.1, evolution tracked rather than ranked — workloads sometimes not comparable).
 
 Criterion bench in place since commit `abe9ec5` (`benches/bench.rs`, `cargo bench`).
 Measurements from the 2026-12-18 session, **release** profile (`cargo bench`).
@@ -86,3 +85,40 @@ Id-type comparison at n=1000 (v0.6.0, after the Ix genericity):
 
 Identical semantics across types (same canonical hashes). JSON:
 `/tmp/ix_types_lib.json` (session), methodology in vault note 27.
+
+---
+
+## Version history — v0.7.0 → v0.7.1 (2026-12-20)
+
+> ⚠️ **Read as evolution, not a leaderboard**: the measurements below are not
+> all comparable (n=500/600/1000, Criterion vs hyperfine workloads, weighted vs
+> unit DAGs). The goal is to **track evolution across versions** on a given
+> bench, not to rank libraries. Cross-lib comparisons (same input, same
+> machine) are marked "same workload".
+
+### v0.7.0 (2026-12-20) — session optimizations (commits 9587b3b, 678df24, b32e0b1, 549040e)
+
+| bench | v0.6.0 | v0.7.0 | context |
+|---|---|---|---|
+| `validate_new_link` (Criterion, n=600) | ~1.0 ms | 26 µs → **164 ns** (incremental closure) | same Criterion bench |
+| build + 30 op reps, hyperfine wall (DAG n=1000, **same workload** as petgraph/daggy) | 665 ms | 33.9–56.6 ms | petgraph 10.1 ms, daggy 10.3 ms |
+| `remove_node` ×100 (DAG n=1000, same workload) | 540 µs | ~208–222 µs | petgraph 10 µs, daggy 11 µs |
+| `dag_longest_path` (weighted DAG n=1000) | — (new in 0.7.0) | 530 µs (closure) / 587–679 µs (weighted) | petgraph hand-written 212 µs ; rustworkx 0.82 ms/rep, networkx 8.8 ms/rep (build included) |
+| `dijkstra` from 0 (DAG n=1000) | — | 54 µs | petgraph 124 µs |
+| Criterion n=500: dag_longest_path / global / length / remove_node ×50 | — | 205 µs / 630 µs / 213 µs / 263 µs | new bench |
+
+### v0.7.1 (2026-12-20) — fix + hardening (commit b0151a9)
+
+| bench | v0.7.0 | v0.7.1 | note |
+|---|---|---|---|
+| `validate_new_link` (Criterion, n=600) | 164 ns | **35.8 µs** | the 164 ns was a **bug** (incomplete diamond detection, caught by a 2000-op property test); fixed → real cost, still ~28× better than v0.6.0 |
+| build + ops wall (DAG n=1000, same workload) | 56.6 ms | 55.6 ms | stable |
+| `remove_node` ×50 (Criterion n=500) | 263 µs | 265 µs | stable |
+| `dag_longest_path` closure (n=1000) | 530 µs | 531 µs | stable |
+| `dijkstra` (n=1000) | 54 µs | 53.8 µs | stable |
+
+Robustness: no more panics on incoherent imported graphs (dangling links);
+53 tests incl. property test + aberrant inputs + malformed imports.
+
+Sources: vault notes 34 (cross-lib benchmarks, `/tmp/dagbench/hyperfine*.json`)
+and 36 (hardening + post-fix re-measurements).
