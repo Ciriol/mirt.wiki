@@ -220,8 +220,8 @@ detailed tables in the repo's `docs/benchmarks.md`.
 ## Cross-library comparison v0.15.0 (2026-12-21, post-PR #24)
 
 Full round requested to close the v0.14→v0.15 passage (security audit +
-perf follow-ups + builder/transactions). Harness rebuilt (`/tmp/dagbench`,
-session): **same graph everywhere** — xorshift64 seed=42, n=1000, forward
+perf follow-ups + builder/transactions). Session harness rebuilt
+(since integrated into the repo, see below): **same graph everywhere** — xorshift64 seed=42, n=1000, forward
 edges (i<j), integer weights [1,100]; edge list pre-generated into a file
 shared by all bins (generation cost outside the measurements). Hyperfine
 `-N -w 2 -r 10`, 30 reps per process, whole-process wall time + peak RSS
@@ -322,5 +322,9 @@ baselines).
 5. **vs Python**: mirt stays ahead of rustworkx and networkx on comparable
    workloads, with 5-11x less memory (Python startup caveat).
 
-Raw sources: vault note 76 + `src-42` (hyperfine JSON/MD exports);
-harness `/tmp/dagbench` (session, ephemeral like previous rounds).
+Raw sources: vault note 76 + `src-42` (hyperfine JSON/MD exports).
+**Harness now in the repo**: [`examples/crosslib/`](https://github.com/Ciriol/mirt/tree/master/examples/crosslib)
+(PR #25, commit `48e4dee`, merged 2026-12-21) — Rust binary + Python mirror
++ bilingual README documenting the full method and caveats; byte-identical
+generators and checksums/timings verified equivalent to the session harness
+that produced this round.

@@ -226,8 +226,8 @@ tableaux détaillés dans `docs/benchmarks.md` du dépôt.
 ## Comparaison cross-librairies v0.15.0 (2026-12-21, post-PR #24)
 
 Round complet demandé pour conclure le passage v0.14→v0.15 (audit sécurité +
-follow-ups perf + builder/transactions). Harnais reconstruit (`/tmp/dagbench`,
-session) : **même graphe partout** — xorshift64 seed=42, n=1000, arêtes
+follow-ups perf + builder/transactions). Harnais de session reconstruit
+(depuis intégré au dépôt, voir plus bas) : **même graphe partout** — xorshift64 seed=42, n=1000, arêtes
 forward (i<j), poids entiers [1,100] ; liste d'arêtes pré-générée dans un
 fichier partagée par tous les bins (coût de génération hors mesures).
 Hyperfine `-N -w 2 -r 10`, 30 reps par process, wall time process entier +
@@ -329,5 +329,9 @@ phase 2).
 5. **vs Python** : mirt reste devant rustworkx et networkx sur les workloads
    comparables, avec 5-11x moins de mémoire (caveat démarrage Python).
 
-Sources brutes : note vault 76 + `src-42` (exports JSON/MD hyperfine) ;
-harnais `/tmp/dagbench` (session, éphémère comme les rounds précédents).
+Sources brutes : note vault 76 + `src-42` (exports JSON/MD hyperfine).
+**Harnais désormais dans le dépôt** : [`examples/crosslib/`](https://github.com/Ciriol/mirt/tree/master/examples/crosslib)
+(PR #25, commit `48e4dee`, mergée le 2026-12-21) — binaire Rust + miroir
+Python + README bilingue décrivant la méthode complète et les caveats ;
+générateurs byte-identiques et checksums/timings vérifiés équivalents au
+harnais de session ayant produit ce round.
