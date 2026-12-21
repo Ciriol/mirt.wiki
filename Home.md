@@ -5,8 +5,8 @@
 MIRT = **M**ultitree **I**s a **R**ecursive **T**ree — bibliothèque Rust pour
 multitrees à contraintes, extraite de [grit-rs](https://github.com/Ciriol/grit-rs).
 
-- Dépôt : https://github.com/Ciriol/mirt — crates.io : `mirt-core` (0.5.0)
-- Releases : [v0.7.1](https://github.com/Ciriol/mirt/releases/tag/v0.7.1) (Latest), [v0.7.0](https://github.com/Ciriol/mirt/releases/tag/v0.7.0), [v0.5.0](https://github.com/Ciriol/mirt/releases/tag/v0.5.0), [v0.4.0](https://github.com/Ciriol/mirt/releases/tag/v0.4.0), [v0.3.0](https://github.com/Ciriol/mirt/releases/tag/v0.3.0), [v0.2.0](https://github.com/Ciriol/mirt/releases/tag/v0.2.0)
+- Dépôt : https://github.com/Ciriol/mirt — crates.io : `mirt-core` (0.15.0)
+- Releases : [v0.15.0](https://github.com/Ciriol/mirt/releases/tag/v0.15.0) (Latest), [v0.7.1](https://github.com/Ciriol/mirt/releases/tag/v0.7.1), [v0.7.0](https://github.com/Ciriol/mirt/releases/tag/v0.7.0), [v0.5.0](https://github.com/Ciriol/mirt/releases/tag/v0.5.0), [v0.4.0](https://github.com/Ciriol/mirt/releases/tag/v0.4.0), [v0.3.0](https://github.com/Ciriol/mirt/releases/tag/v0.3.0), [v0.2.0](https://github.com/Ciriol/mirt/releases/tag/v0.2.0)
 
 ## Sommaire
 
@@ -15,6 +15,7 @@ multitrees à contraintes, extraite de [grit-rs](https://github.com/Ciriol/grit-
 - [[References-scientifiques]] — publications et articles cités par chaque algorithme
 - [[Revue-qualite]] — revue experte Rust/architecture et correctifs 0.3.0
 - [[Benchmarks]] — banc Criterion, résultats et points chauds mesurés
+- [[Journal-docs]] — trace hors dépôt des passes de cohérence documentaire (dernière : post-v0.15.0, PR #24)
 
 ## En deux lignes
 
