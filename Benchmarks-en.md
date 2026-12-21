@@ -2,8 +2,9 @@
 
 > 🇬🇧 **English** · 🇫🇷 [Version française](Benchmarks)
 
-> Updated v0.7.1 (2026-12-20): version history appended at the bottom of the page
-> (v0.7.0 → v0.7.1, evolution tracked rather than ranked — workloads sometimes not comparable).
+> Updated **v0.15.0** (2026-12-21): full version history (v0.6.0 → v0.15.0).
+> Detailed tables for the recent eras live in the repo's `docs/benchmarks.md`
+> (+fr) — this page keeps the condensed history.
 
 Criterion bench in place since commit `abe9ec5` (`benches/bench.rs`, `cargo bench`).
 Measurements from the 2026-12-18 session, **release** profile (`cargo bench`).
@@ -122,3 +123,94 @@ Robustness: no more panics on incoherent imported graphs (dangling links);
 
 Sources: vault notes 34 (cross-lib benchmarks, `/tmp/dagbench/hyperfine*.json`)
 and 36 (hardening + post-fix re-measurements).
+
+---
+
+## Version history — v0.11 → v0.15 era (2026-12-20/21)
+
+> Same readability warning as above: evolution tracking on one bench, not a
+> ranking. Noisy machine (±15% drift between identical runs): only large,
+> reproducible deltas are reported. Full tables: the repo's `docs/benchmarks.md`.
+
+### v0.11.0 (2026-12-20) — cross-library benchmarks + `unchecked` feature
+
+- **Build**: mirt ~100x slower than petgraph (constraint validation cost);
+  **query**: ~4x slower (HashMap vs Vec storage); **memory**: identical
+  (3.4 MiB).
+- Profiling shows the remaining gap comes from HashMap storage, not validation
+  — structural refactor (dense index) identified as the next step.
+- **`unchecked` feature** (build without constraint validation, trusted
+  pre-validated data): ~0.55 µs/link vs ~0.7 µs/link with validation; closure
+  marked stale and rebuilt lazily (`rebuild_closure()`).
+
+### v0.14.0 / v0.14.1 (2026-12-21) — security-audit fix impact + perf follow-ups
+
+Context: code-scanning audit (lots A+B in v0.14.0, lot C in v0.14.1) — the
+added guards cost measurable constant factors on the hot paths they touch
+(the expected price of robustness on incoherent deserialized-without-validation
+inputs).
+
+- **Measured regressions (v0.13.0 → lot B)**: `dag_longest_path_weighted`
+  **+115%** (594 → 1279 µs, orphan-weight filtering, fix #9);
+  `dag_longest_path`/`length` +25–31%; `depth` +26%; `canonical_hash_fast`
+  +24%; `check_invariants` **−35%** (iterative `has_back_edge` rewrite,
+  lot A); `meld` −32…−56%.
+- **PR #16 follow-up**: recovers most of the overhead **without weakening any
+  guarantee** (all 15 lot B regression tests still pass) —
+  `dag_longest_path_weighted` −80% vs lot B, **−57% vs v0.13.0** (faster than
+  before the fixes!).
+- **PR #19 follow-up** (Kahn done-set removed; phantom-endpoint filter at end
+  selection): **every benchmark back at or below the v0.13.0 baseline**
+  (within the ±5% noise band), except `dag_longest_path_weighted` at
+  **−63% vs pre-fixes**.
+- **Lot C**: exponential `transitive_reduction` → **polynomial** (alert #6)
+  and ~28% faster; XML escaping in `to_graphml` (alert #4).
+
+### v0.15.0 (2026-12-21) — closure / GraphBuilder / transaction baselines (Radiate plan, PR #20–#23)
+
+**Phase 0 — incremental closure characterization** (DAG n=1000):
+
+| bench | default (checked) | `--features unchecked` |
+|---|---|---|
+| link-by-link build, forward order | 888 µs | 806 µs |
+| link-by-link build, **reverse order** | **82 ms** | 854 µs |
+| `rebuild_closure()` (DAG p=0.03) | 176 ms | 179 ms |
+| `validate_new_link`, dormant closure | 22.8 µs | 23.1 µs |
+| `validate_new_link`, fresh closure | **119 ns** | 117 ns |
+
+Findings: the closure has only **one** consumer (link validation); a fresh
+closure makes `validate_new_link` **~190x faster**; the checked build cost is
+**extremely order-dependent** (~0.9 ms forward vs 82 ms reverse, ~92x); phase-0
+decision: `Graph::default()` keeps the closure **dormant**
+(`closure_valid = false`), rebuild opt-in via `rebuild_closure()`.
+
+**Phase 2 — `GraphBuilder`** (same data, DAG n=1000 p=0.03, ~15k edges):
+
+| bench | default | `--features unchecked` |
+|---|---|---|
+| link-by-link forward / **reverse** | 5.6 ms / **856 ms** | 4.1 ms / 4.1 ms |
+| `GraphBuilder::build` (deferred closure) | 14.9 ms | 14.3 ms |
+| `GraphBuilder::build_with_closure` | 194 ms | 200 ms |
+
+Findings: the builder is **order-independent** (~15 ms) where checked
+link-by-link swings from 5.6 ms to 856 ms (~153x); on validation-heavy orders
+the builder wins by **~57x**, on forward orders link-by-link stays ~2.7x
+faster (cost assumed and documented); `build_with_closure` ≈ builder + one
+`rebuild_closure()` (~176 ms).
+
+**Phase 3 — transactions** (chain n=1000, 100 validated links):
+
+| bench | time |
+|---|---|
+| 100 direct links (pre-existing graph) | 9.4 ms |
+| transaction: 100 links + commit | 9.6 ms (**+~2%**) |
+| transaction: commit only (pure clone cost) | 257 µs |
+
+Findings: the clone-on-write MVP overhead is assumed and documented (~2% over
+100 links); the optimized in-place journal stays **deferred** until
+measurements justify its complexity; `meld` and `duplicate_subtree` migrated
+to the transaction (behavior preserved, mid-write failure now atomic).
+
+Reproduce: `cargo bench --bench bench -- <prefix>` (prefixes `closure:`,
+`builder:`, `transaction:` in `benches/bench.rs`); full methodology and
+detailed tables in the repo's `docs/benchmarks.md`.

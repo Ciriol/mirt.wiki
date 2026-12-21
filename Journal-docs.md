@@ -69,8 +69,14 @@ docs in-repo : [`docs/guide-demarrage.md`](https://github.com/Ciriol/mirt/blob/m
 
 ## État du wiki (2026-12-21)
 
-Les pages `Roadmap`, `Benchmarks`, `Architecture-contraintes`,
-`References-scientifiques` sont encore à l'ère **v0.5–v0.7** : une passe de
-rafraîchissement complet reste à faire (candidat suivant après la PR #24).
-Seules `Home`/`Home-en` ont été mises à jour (version crates.io 0.15.0,
-latest release v0.15.0, lien vers ce journal).
+**Rafraîchissement complet effectué le 2026-12-21** (à la demande de
+l'utilisateur, après la PR #24) : toutes les pages sont maintenant à jour à
+l'état **v0.15.0** — `Home`/`Home-en` (version, releases, APIs v0.15.0),
+`Roadmap`/`Roadmap-en` (table livrée v0.1.0 → v0.15.0 + prochaines étapes),
+`Architecture-contraintes`(-en) (4 axes de généricité, `check_link` v0.7.0,
+modules v0.15.0), `References-scientifiques`(-en) (sections v0.4.0 → v0.15.0),
+`Benchmarks`(-en) (historique v0.6.0 → v0.15.0 : cross-lib v0.11, impact
+audit v0.14.x + follow-ups PR #16/#19, baselines closure/builder/transaction
+v0.15.0), `Revue-qualite`(-en) (suivi des points reportés + audit de sécurité
+lots A/B/C). Les pages restent des miroirs condensés : les sources de vérité
+sont `docs/` du dépôt.

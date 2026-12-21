@@ -30,4 +30,10 @@ the **node payload** (`N: NodeData`) and the **edge weight** (`E`):
 `petgraph-compat` feature (petgraph algorithms run on any constrained multitree).
 Since **v0.5.0**, the grit-rs "date nodes stay rooted" rule is **opt-in** via
 the `DateRooted` combinator (`Graph<DateRooted<Multitree>>`): the default
-`Multitree`/`Dag` constraints are purely structural.
+`Multitree`/`Dag` constraints are purely structural. Since **v0.6.0**, the
+node id type is generic (`Ix: IndexType`, default `i64`). Since **v0.15.0**
+(integration plan from the Radiate library analysis), the library offers
+**whole-graph validation** (`validate_global` + `GlobalConstraints`, structured
+witness errors), **fail-closed batch construction** (`GraphBuilder`, references
+before declaration) and **atomic transactions** (`Graph::transaction()`,
+clone-on-write with `commit`/`commit_with`/rollback).

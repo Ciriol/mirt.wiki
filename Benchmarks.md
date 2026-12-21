@@ -2,8 +2,9 @@
 
 > 🇫🇷 **Français** · 🇬🇧 [English version](Benchmarks-en)
 
-> Mis à jour v0.7.1 (2026-12-20) : historique par version ajouté en bas de page
-> (v0.7.0 → v0.7.1, évolution suivie plus que comparatif — workloads parfois non comparables).
+> Mis à jour **v0.15.0** (2026-12-21) : historique par version complet
+> (v0.6.0 → v0.15.0). Les tableaux détaillés des ères récentes sont dans
+> `docs/benchmarks.md` (+fr) du dépôt — cette page garde l'historique condensé.
 
 Banc Criterion en place depuis le commit `abe9ec5` (`benches/bench.rs`, `cargo bench`).
 Mesures session du 2026-12-18, profil **release** (`cargo bench`).
@@ -125,3 +126,97 @@ Robustesse : plus de panic sur graphe incohérent importé (liens dangling) ;
 
 Sources : notes vault 34 (benchmarks cross-lib, exports `/tmp/dagbench/hyperfine*.json`)
 et 36 (hardening + re-mesures post-correction).
+
+---
+
+## Historique par version — ère v0.11 → v0.15 (2026-12-20/21)
+
+> Même avertissement de lisibilité que plus haut : suivi d'évolution sur un
+> même banc, pas classement. Machine bruitée (dérive ±15 % entre runs
+> identiques) : seuls les deltas larges et reproductibles sont rapportés.
+> Tableaux complets : `docs/benchmarks.md` du dépôt.
+
+### v0.11.0 (2026-12-20) — benchmarks cross-librairies + feature `unchecked`
+
+- **Build** : mirt ~100× plus lent que petgraph (coût de la validation des
+  contraintes) ; **query** : ~4× plus lent (stockage HashMap vs Vec) ;
+  **mémoire** : identique (3,4 MiB).
+- Le profiling montre que l'écart restant vient du stockage HashMap, pas de la
+  validation — refactor structurel (index dense) identifié comme piste.
+- Feature **`unchecked`** (build sans validation de contraintes, données de
+  confiance pré-validées) : ~0,55 µs/lien vs ~0,7 µs/lien avec validation ;
+  closure marquée périmée et reconstruite paresseusement
+  (`rebuild_closure()`).
+
+### v0.14.0 / v0.14.1 (2026-12-21) — impact des correctifs de l'audit de sécurité + follow-ups perf
+
+Contexte : audit code-scanning (lots A+B en v0.14.0, lot C en v0.14.1) — les
+gardes ajoutées coûtent des facteurs constants mesurables sur les chemins
+chauds qu'elles touchent (prix attendu de la robustesse sur entrées
+incohérentes désérialisées sans validation).
+
+- **Régressions mesurées (v0.13.0 → lot B)** : `dag_longest_path_weighted`
+  **+115 %** (594 → 1279 µs, filtrage des poids orphelins, fix #9) ;
+  `dag_longest_path`/`length` +25–31 % ; `depth` +26 % ; `canonical_hash_fast`
+  +24 % ; `check_invariants` **−35 %** (réécriture itérative de
+  `has_back_edge`, lot A) ; `meld` −32…−56 %.
+- **Follow-up PR #16** : récupère l'essentiel du surcoût **sans affaiblir
+  aucune garantie** (15 tests de régression lot B toujours verts) —
+  `dag_longest_path_weighted` −80 % vs lot B, **−57 % vs v0.13.0** (plus rapide
+  qu'avant les fixes !).
+- **Follow-up PR #19** (Kahn done-set supprimé ; filtre des extrémités
+  fantômes en fin de sélection) : **chaque benchmark revenu au niveau ou en
+  dessous de la baseline v0.13.0** (dans la bande de bruit ±5 %), sauf
+  `dag_longest_path_weighted` **−63 % vs pré-fixes**.
+- **Lot C** : `transitive_reduction` exponentielle → **polynomiale** (alerte #6)
+  et ~28 % plus rapide ; échappement XML dans `to_graphml` (alerte #4).
+
+### v0.15.0 (2026-12-21) — baselines closure / GraphBuilder / transactions (plan Radiate, PR #20–#23)
+
+**Phase 0 — caractérisation de la closure incrémentale** (DAG n=1000) :
+
+| banc | défaut (checked) | `--features unchecked` |
+|---|---|---|
+| build lien-par-lien, ordre forward | 888 µs | 806 µs |
+| build lien-par-lien, ordre **reverse** | **82 ms** | 854 µs |
+| `rebuild_closure()` (DAG p=0.03) | 176 ms | 179 ms |
+| `validate_new_link`, closure dormante | 22,8 µs | 23,1 µs |
+| `validate_new_link`, closure fraîche | **119 ns** | 117 ns |
+
+Constats : la closure n'a qu'**un** consommateur (la validation de lien) ;
+closure fraîche = `validate_new_link` **~190× plus rapide** ; le coût du build
+checked est **extrêmement dépendant de l'ordre** (~0,9 ms forward vs 82 ms
+reverse, ~92×) ; décision phase 0 : `Graph::default()` garde la closure
+**dormante** (`closure_valid = false`), reconstruction opt-in via
+`rebuild_closure()`.
+
+**Phase 2 — `GraphBuilder`** (mêmes données, DAG n=1000 p=0.03, ~15k arêtes) :
+
+| banc | défaut | `--features unchecked` |
+|---|---|---|
+| lien-par-lien forward / **reverse** | 5,6 ms / **856 ms** | 4,1 ms / 4,1 ms |
+| `GraphBuilder::build` (closure différée) | 14,9 ms | 14,3 ms |
+| `GraphBuilder::build_with_closure` | 194 ms | 200 ms |
+
+Constats : le builder est **indépendant de l'ordre** (~15 ms) là où le
+lien-par-lien checked varie de 5,6 ms à 856 ms (~153×) ; sur les ordres à
+validation profonde le builder gagne **~57×**, sur les ordres forward le
+lien-par-lien reste ~2,7× plus rapide (coût assumé et documenté) ;
+`build_with_closure` ≈ builder + un `rebuild_closure()` (~176 ms).
+
+**Phase 3 — transactions** (chaîne n=1000, 100 liens validés) :
+
+| banc | temps |
+|---|---|
+| 100 liens directs (graphe préexistant) | 9,4 ms |
+| transaction : 100 liens + commit | 9,6 ms (**+~2 %**) |
+| transaction : commit seul (coût du clone) | 257 µs |
+
+Constats : surcoût MVP clone-on-write assumé et documenté (~2 % sur 100
+liens) ; le journal in-place optimisé reste **reporté** jusqu'à ce que les
+mesures justifient sa complexité ; `meld` et `duplicate_subtree` migrés sur la
+transaction (comportement préservé, régression mid-write désormais atomique).
+
+Reproduire : `cargo bench --bench bench -- <prefix>` (prefixes `closure:`,
+`builder:`, `transaction:` dans `benches/bench.rs`) ; méthodologie complète et
+tableaux détaillés dans `docs/benchmarks.md` du dépôt.

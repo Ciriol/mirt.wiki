@@ -30,3 +30,10 @@ générique sur le **payload de nœud** (`N: NodeData`) et le **poids d'arête**
 Depuis la **v0.5.0**, la règle grit-rs « les nœuds de date restent enracinés »
 est **opt-in** via le combinateur `DateRooted` (`Graph<DateRooted<Multitree>>`) :
 les contraintes par défaut `Multitree`/`Dag` sont purement structurelles.
+Depuis la **v0.6.0**, le type d'id de nœud est générique (`Ix: IndexType`,
+défaut `i64`). Depuis la **v0.15.0** (plan d'intégration issu de l'analyse de
+la bibliothèque Radiate), la bibliothèque offre la **validation globale**
+(`validate_global` + `GlobalConstraints`, erreurs à témoins structurés), la
+**construction par lot fail-closed** (`GraphBuilder`, références avant
+déclaration) et les **transactions atomiques** (`Graph::transaction()`,
+clone-on-write avec `commit`/`commit_with`/rollback).
