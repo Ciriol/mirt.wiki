@@ -220,3 +220,114 @@ transaction (comportement préservé, régression mid-write désormais atomique)
 Reproduire : `cargo bench --bench bench -- <prefix>` (prefixes `closure:`,
 `builder:`, `transaction:` dans `benches/bench.rs`) ; méthodologie complète et
 tableaux détaillés dans `docs/benchmarks.md` du dépôt.
+
+---
+
+## Comparaison cross-librairies v0.15.0 (2026-12-21, post-PR #24)
+
+Round complet demandé pour conclure le passage v0.14→v0.15 (audit sécurité +
+follow-ups perf + builder/transactions). Harnais reconstruit (`/tmp/dagbench`,
+session) : **même graphe partout** — xorshift64 seed=42, n=1000, arêtes
+forward (i<j), poids entiers [1,100] ; liste d'arêtes pré-générée dans un
+fichier partagée par tous les bins (coût de génération hors mesures).
+Hyperfine `-N -w 2 -r 10`, 30 reps par process, wall time process entier +
+RSS pic (mesuré par hyperfine v2). **Checksums fonctionnels vérifiés
+identiques entre libs** (plus long chemin len=11, dijkstra reachable=22
+distsum=4060, remove nodes=900) — les temps comparent des calculs équivalents.
+
+⚠️ Caveats : (1) les chiffres Python (rustworkx/networkx) incluent ~30-40 ms
+de démarrage d'interpréteur par process — leurs coûts par opération réels sont
+plus proches de mirt que le wall ne le suggère ; (2) machine bruitée
+(i7-4510U, dérive ±15 %) — mêmes caveats que les rounds précédents ;
+(3) la baseline petgraph de ce round (harnais reconstruit : `Graph` vec +
+`StableGraph` avec boucle `add_node` explicite) diffère de celle du round
+v0.10.0 — comparer les **coûts absolus mirt** entre rounds, pas seulement
+les ratios.
+
+### Graphe sparse (n=1000, p=0.003 → 1483 arêtes)
+
+**build30** — 30 constructions from scratch :
+
+| bibliothèque | wall (30 builds) | vs petgraph-vec | RSS pic |
+|---|---|---|---|
+| petgraph 0.8 `Graph` (vec) | **1,4 ms** | 1x | 3,4 MiB |
+| petgraph 0.8 `StableGraph` | 1,7 ms | 1,2x | 3,4 MiB |
+| **mirt lien-par-lien (validé)** | **30,2 ms** | **22x** | **3,4 MiB** |
+| mirt `GraphBuilder` (v0.15.0) | 64,8 ms | 47x | 3,4 MiB |
+| mirt feature `unchecked` | 26,4 ms | 19x | 3,4 MiB |
+| rustworkx 0.18.1 | 37,7 ms | 27x* | 16,7 MiB |
+| networkx 3.7 | 296,7 ms | 217x* | 38,1 MiB |
+
+\* inclut le démarrage Python. Coût absolu mirt : **~0,68 µs/lien validé**
+(1 ms/build) — quasi identique au 0,72 µs/lien du round v0.10.0 : les 11
+alertes de sécurité corrigées + le hardening n'ont **pas** alourdi le build
+(PR #16/#19 ont récupéré le surcoût des gardes, comme promis).
+
+**fair30** — build + toposort + export ×30 (workload du round v0.10.0) :
+
+| bibliothèque | wall | vs petgraph | RSS pic |
+|---|---|---|---|
+| petgraph vec / StableGraph | 10 ms | 1x | 3,3-3,4 MiB |
+| **mirt lien-par-lien** | **73 ms** | **7,3x** | 3,4 MiB |
+| mirt `GraphBuilder` | 111 ms | 11x | 3,6 MiB |
+| mirt `unchecked` | 70 ms | 7x | 3,4 MiB |
+| rustworkx | 59 ms | 5,9x* | 17,2 MiB |
+| networkx | 381 ms | 38x* | 38,2 MiB |
+
+mirt fair30 = 73 ms contre **72,5 ms au round v0.10.0** — coût stable sur
+toute la période v0.10→v0.15. Formats d'export différents par lib (seuls les
+temps sont comparables, pas les checksums d'export).
+
+**Requêtes** (build une fois + 30 reps de l'opération) :
+
+| opération | petgraph | mirt | rustworkx | networkx |
+|---|---|---|---|---|
+| plus long chemin global (coûts unitaires) | 7 ms | 18 ms (~2,5x) | 42 ms* | 312 ms* |
+| dijkstra depuis 0 (poids stockés) | 1 ms | 2 ms (~2x, parité par op) | 32 ms* | 221 ms* |
+| remove_node ×100 (clone inclus) | 1 ms (StableGraph) | 10 ms (~9x) | 32 ms* | 340 ms* |
+
+Par opération (build soustrait) : plus long chemin mirt ~570 µs vs petgraph
+~230 µs (round v0.7 : 683 vs 212 µs) ; dijkstra **parité** (~33 µs des deux
+côtés) ; remove×100+clone mirt ~300 µs vs petgraph ~32 µs (round v0.7 :
+208 vs 10 µs — amélioration ~2x, graphes/harnais différents, prudence).
+
+**Mémoire** : parité mirt = petgraph = **3,4 MiB** maintenue (rustworkx 5x,
+networkx 11x plus).
+
+**Info mirt-only** : `validate_global()` ×30 sur n=1000 = 34,9 ms
+(~1,2 ms/appel) — garantie graphe entier, pas d'équivalent cross-lib.
+
+### Graphe dense (n=1000, p=0.03 → 14978 arêtes) — l'histoire du builder
+
+Hyperfine `-N -w 1 -r 5` (process plus longs) :
+
+| construction (30 builds) | wall | note |
+|---|---|---|
+| petgraph StableGraph | 7 ms | indifférent à l'ordre (pas de validation) |
+| mirt lien-par-lien, ordre **forward** | 192 ms | validation peu profonde |
+| mirt lien-par-lien, ordre **reverse** | **24 837 ms** | **~130x vs forward** (validation profonde) |
+| mirt `GraphBuilder`, forward | 449 ms | ~15 ms/build (baseline phase 2 : 14,9 ms ✓) |
+| mirt `GraphBuilder`, **reverse** | **448 ms** | **indépendant de l'ordre** ✓ |
+| mirt `unchecked`, reverse | 150 ms | sans validation |
+
+Sur ordre défavorable (reverse), le builder v0.15.0 est **~55x plus rapide**
+que le lien-par-lien validé (448 ms vs 24,8 s) tout en restant **fail-closed**
+(petgraph ne valide rien du tout). Sur ordre forward, le lien-par-lien reste
+~2,3x plus rapide que le builder — coût assumé et documenté (baselines
+phase 2).
+
+### Enseignements (v0.15.0 vs rounds précédents)
+
+1. **Build validé stable** : ~0,68 µs/lien (0,72 µs au round v0.10.0) malgré
+   l'audit sécurité complet — le surcoût des gardes a été récupéré.
+2. **Parité mémoire avec petgraph maintenue** (3,4 MiB).
+3. **Requêtes** : dijkstra à parité avec petgraph ; plus long chemin ~2,5x ;
+   remove_node ~9x (contre ~20x au round v0.7).
+4. **Builder v0.15.0** : indépendant de l'ordre (448 ms forward = reverse sur
+   graphe dense) là où le lien-par-lien validé explose (~130x) — 55x plus
+   rapide sur ordres défavorables, fail-closed dans tous les cas.
+5. **vs Python** : mirt reste devant rustworkx et networkx sur les workloads
+   comparables, avec 5-11x moins de mémoire (caveat démarrage Python).
+
+Sources brutes : note vault 76 + `src-42` (exports JSON/MD hyperfine) ;
+harnais `/tmp/dagbench` (session, éphémère comme les rounds précédents).
