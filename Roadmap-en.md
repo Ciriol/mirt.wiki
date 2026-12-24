@@ -62,6 +62,31 @@ dates, which shift versions published around midnight (e.g. v0.3.0, v0.6.0).
 - [ ] Python bindings (PyO3/maturin): cost analyzed 2026-12-20, deferred —
       revisit after v1.0
 
+### Library comparison — remaining gaps (updated 2026-12-22)
+
+Full section in the repo's `docs/roadmap.md`. Key points:
+
+- **`petgraph-compat` surface documented and verified** (2026-12-22):
+  [docs/petgraph-compat.md](https://github.com/Ciriol/mirt/blob/master/docs/petgraph-compat.md) —
+  algorithms compiled **and run** on `&Graph` against petgraph 0.8.3
+  (toposort, SCC, reachability, dominators, bridges, greedy matching, DOT
+  export). Honest finding: weighted algorithms (dijkstra, flows,
+  page_rank…), VF2, maximal cliques do not compile on `&Graph` today
+  (missing visit-trait impls, `IntoEdges`/`NodeCount`/…) — the previous
+  « every petgraph algorithm » claim was inaccurate, corrected everywhere.
+- **jgrapht-rs** (official Rust port of JGraphT, crate `jgrapht` 1.0.2,
+  d-michail, created 2026-10): covers most algorithmic gaps (centralities,
+  k-core, clustering, label propagation, modularity, LCA, readers) but
+  none of mirt's core differentiators (strict anti-diamond multitree,
+  `Graph<C: Constraints>`, `DateRooted`, date/entropy modules,
+  transactions). EPL-2.0/LGPL-2.1 license vs MIT, young adoption
+  (~300 downloads) → complement and inspiration for priorities, not a
+  dependency.
+- **Integration plan tracked as GitHub milestones**: v0.17.0 (issues #37
+  docs + #38 closeness/harmonic centralities), v0.18.0 (#39 k-core +
+  clustering), v0.19.0 (#40 label propagation then Louvain), v0.20.0
+  (#41 enumeration/transformations), v0.21.0 (#42 readers).
+
 ### Target import domains (research 2026-12-20)
 
 By implementation ease:
